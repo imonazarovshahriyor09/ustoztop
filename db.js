@@ -1,14 +1,8 @@
 "use strict";
 
-/* =========================================================
-   FIREBASE SOZLAMALARI
-   Quyidagi qiymatlarni Firebase Console -> Project settings ->
-   General -> Your apps -> SDK setup and configuration dan oling.
-   DIQQAT: bu fayl brauzerda ishlaydi, maxfiy kalit qo'ymang.
-   ========================================================= */
  const FIREBASE_CONFIG = {
     apiKey: "AIzaSyAUB0A0WMymfig93oo52OpRSpNtcAU91V8",
-    authDomain: "ustoztopangren.firebaseapp.com",
+    authDomain: "ustoztopangren.vercel.app",
     projectId: "ustoztopangren",
     storageBucket: "ustoztopangren.firebasestorage.app",
     messagingSenderId: "606409384686",

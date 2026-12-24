@@ -1,5 +1,5 @@
 /* UstozTop Angren — Service Worker (PWA) */
-const CACHE_NAME = "ustoztop-v2";
+const CACHE_NAME = "ustoztop-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -32,11 +32,12 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Firebase va tashqi resurslarga tegilmaymiz — har doim tarmoqdan
+  // Firebase va tashqi resurslarga tegilmaymiz
   if (url.origin !== self.location.origin) return;
+  // Google kirish sahifalari keshlanmasin
+  if (url.pathname.startsWith("/__/")) return;
 
   if (req.mode === "navigate") {
-    // Sahifa: avval tarmoq, xato bo'lsa keshdan
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -49,7 +50,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Statik fayllar: keshdan, keyin tarmoqdan yangilash
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req)
