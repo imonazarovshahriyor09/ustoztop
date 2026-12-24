@@ -6,14 +6,15 @@
    General -> Your apps -> SDK setup and configuration dan oling.
    DIQQAT: bu fayl brauzerda ishlaydi, maxfiy kalit qo'ymang.
    ========================================================= */
-const FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
+ const firebaseConfig = {
+    apiKey: "AIzaSyAUB0A0WMymfig93oo52OpRSpNtcAU91V8",
+    authDomain: "ustoztopangren.firebaseapp.com",
+    projectId: "ustoztopangren",
+    storageBucket: "ustoztopangren.firebasestorage.app",
+    messagingSenderId: "606409384686",
+    appId: "1:606409384686:web:bc8ae8029bbf7daebc89ff",
+    measurementId: "G-HY2PVSQWTP"
+  };
 
 const firebaseReady =
   typeof firebase !== "undefined" &&
