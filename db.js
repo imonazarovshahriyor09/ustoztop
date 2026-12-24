@@ -6,7 +6,7 @@
    General -> Your apps -> SDK setup and configuration dan oling.
    DIQQAT: bu fayl brauzerda ishlaydi, maxfiy kalit qo'ymang.
    ========================================================= */
- const firebaseConfig = {
+ const FIREBASE_CONFIG = {
     apiKey: "AIzaSyAUB0A0WMymfig93oo52OpRSpNtcAU91V8",
     authDomain: "ustoztopangren.firebaseapp.com",
     projectId: "ustoztopangren",
