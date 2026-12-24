@@ -1,0 +1,208 @@
+rules_version = '2';
+
+/* =========================================================
+   UstozTop Angren — Firestore xavfsizlik qoidalari
+   Firebase Console -> Firestore Database -> Rules bo'limiga
+   to'liq joylashtirib, "Publish" bosing.
+   ========================================================= */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- YORDAMCHI FUNKSIYALAR ---------- */
+    function signedIn() {
+      return request.auth != null;
+    }
+    function profileOf(uid) {
+      return get(/databases/$(database)/documents/profiles/$(uid)).data;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && profileOf(request.auth.uid).role == 'admin';
+    }
+    function isTeacher() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && profileOf(request.auth.uid).role == 'teacher';
+    }
+    function tutorExists(tid) {
+      return exists(/databases/$(database)/documents/tutors/$(tid));
+    }
+    function tutorData(tid) {
+      return get(/databases/$(database)/documents/tutors/$(tid)).data;
+    }
+    function isTutorOwner(tid) {
+      return signedIn() && tutorExists(tid) && tutorData(tid).owner_id == request.auth.uid;
+    }
+    function str(v, maxLen) {
+      return v is string && v.size() > 0 && v.size() <= maxLen;
+    }
+    function optStr(v, maxLen) {
+      return v == null || (v is string && v.size() <= maxLen);
+    }
+    function tutorFieldsOk(d) {
+      return str(d.name, 80)
+        && str(d.subject, 40)
+        && d.price is number && d.price >= 0
+        && d.exp is number && d.exp >= 0 && d.exp <= 60
+        && str(d.district, 60)
+        && str(d.format, 30)
+        && optStr(d.address, 160)
+        && optStr(d.cert, 100)
+        && optStr(d.bio, 600)
+        && str(d.phone, 30);
+    }
+    function reviewFieldsOk(d) {
+      return str(d.author, 80)
+        && str(d.text, 1000)
+        && d.rating is int && d.rating >= 1 && d.rating <= 5;
+    }
+
+    /* ---------- PROFILES ---------- */
+    match /profiles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      /* Foydalanuvchi faqat o'z profilini, faqat standart qiymatlar bilan ochadi */
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'full_name', 'avatar_url', 'role', 'onboarded', 'child_name', 'child_grade', 'created_at', 'updated_at'])
+        && request.resource.data.role == null
+        && request.resource.data.onboarded == false
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.full_name is string
+        && request.resource.data.full_name.size() <= 120
+        && request.resource.data.avatar_url is string
+        && request.resource.data.created_at == request.time;
+
+      /* Rolni o'zi admin qila olmaydi; rol faqat bir marta (onboarded=false -> true) tanlanadi */
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['full_name', 'child_name', 'child_grade', 'role', 'onboarded', 'updated_at'])
+        && (
+          (request.resource.data.role == resource.data.role
+            && request.resource.data.onboarded == resource.data.onboarded)
+          ||
+          (resource.data.onboarded == false
+            && request.resource.data.onboarded == true
+            && request.resource.data.role in ['teacher', 'student', 'parent'])
+        );
+      allow delete: if false;
+
+      /* Foydalanuvchining o'z sharhlari nusxasi (shaxsiy ro'yxat uchun) */
+      match /my_reviews/{tutorId} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow create: if isAdmin() || (signedIn() && request.auth.uid == uid
+          && request.resource.data.user_id == uid
+          && request.resource.data.tutor_id == tutorId
+          && request.resource.data.status == 'pending'
+          && reviewFieldsOk(request.resource.data));
+        allow update, delete: if isAdmin();
+      }
+
+      /* Foydalanuvchining o'z arizalari nusxasi */
+      match /bookings/{bookingId} {
+        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.student_id == uid
+          && request.resource.data.tutor_id is string
+          && request.resource.data.created_at == request.time;
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    /* ---------- TUTORS ---------- */
+    match /tutors/{tid} {
+      /* Jamoat faqat "active" e'lonlarni ko'radi; egasi o'zinikini; admin hammasini */
+      allow read: if resource.data.status == 'active'
+        || isAdmin()
+        || (signedIn() && resource.data.owner_id == request.auth.uid);
+
+      allow create: if signedIn() && isTeacher()
+        && request.resource.data.owner_id == request.auth.uid
+        && request.resource.data.keys().hasOnly(['owner_id', 'name', 'subject', 'price', 'exp', 'district', 'address', 'format', 'cert', 'bio', 'phone', 'verified', 'status', 'removed_reason', 'removed_at', 'created_at', 'updated_at'])
+        && tutorFieldsOk(request.resource.data)
+        && request.resource.data.verified == false
+        && request.resource.data.status == 'active'
+        && request.resource.data.removed_reason == null
+        && request.resource.data.removed_at == null
+        && request.resource.data.created_at == request.time;
+
+      /* Egasi faqat matn maydonlari va active/hidden holatini o'zgartiradi.
+         "removed" ni qaytara olmaydi, "verified" ni o'zi qo'ya olmaydi. */
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.owner_id == request.auth.uid
+          && resource.data.status != 'removed'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'subject', 'price', 'exp', 'district', 'address', 'format', 'cert', 'bio', 'phone', 'status', 'updated_at'])
+          && request.resource.data.owner_id == resource.data.owner_id
+          && request.resource.data.verified == resource.data.verified
+          && request.resource.data.status in ['active', 'hidden']
+          && tutorFieldsOk(request.resource.data));
+
+      allow delete: if isAdmin();
+
+      /* Sharhlar: tekshirilmagan sharh faqat muallif, e'lon egasi va adminga ko'rinadi */
+      match /reviews/{reviewerUid} {
+        allow read: if isAdmin() || isTutorOwner(tid) || (signedIn() && request.auth.uid == reviewerUid);
+        allow create: if signedIn() && request.auth.uid == reviewerUid
+          && request.resource.data.user_id == request.auth.uid
+          && request.resource.data.tutor_id == tid
+          && request.resource.data.status == 'pending'
+          && reviewFieldsOk(request.resource.data)
+          && tutorExists(tid)
+          && tutorData(tid).status == 'active'
+          && tutorData(tid).owner_id != request.auth.uid;
+        allow update, delete: if isAdmin();
+      }
+
+      /* Tasdiqlangan sharhlar nusxasi — hammaga ochiq (faqat admin yozadi) */
+      match /public_reviews/{reviewerUid} {
+        allow read: if true;
+        allow create, update, delete: if isAdmin();
+      }
+
+      /* Arizalar: loginsiz ham yuboriladi; ko'rish — e'lon egasi va admin */
+      match /bookings/{bookingId} {
+        allow read: if isAdmin() || isTutorOwner(tid);
+        allow create: if (request.resource.data.student_id == null
+            || (signedIn() && request.resource.data.student_id == request.auth.uid))
+          && request.resource.data.tutor_id == tid
+          && request.resource.data.keys().hasOnly(['tutor_id', 'tutor_name', 'tutor_subject', 'student_id', 'name', 'phone', 'note', 'created_at'])
+          && str(request.resource.data.name, 80)
+          && str(request.resource.data.phone, 30)
+          && optStr(request.resource.data.note, 500)
+          && optStr(request.resource.data.tutor_name, 120)
+          && optStr(request.resource.data.tutor_subject, 60)
+          && request.resource.data.created_at == request.time
+          && tutorExists(tid)
+          && tutorData(tid).status == 'active';
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    /* ---------- FAVORITES ---------- */
+    match /favorites/{favId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.user_id == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.tutor_id is string
+        && favId == request.auth.uid + '_' + request.resource.data.tutor_id
+        && tutorExists(request.resource.data.tutor_id)
+        && tutorData(request.resource.data.tutor_id).status == 'active'
+        && request.resource.data.created_at == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && resource.data.user_id == request.auth.uid);
+    }
+
+    /* ---------- ADMIN AMALLARI JURNALI ---------- */
+    match /admin_actions/{actionId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.admin_id == request.auth.uid
+        && str(request.resource.data.action, 100)
+        && request.resource.data.created_at == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

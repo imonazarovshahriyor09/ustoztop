@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Angrendagi eng yaxshi repetitorlar: narx, manzil, reyting va sharhlar bilan." />
+  <meta name="theme-color" content="#2563eb" />
+  <title>UstozTop Angren — Repetitorlar platformasi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#/" class="logo" id="logoLink">
+        <span class="logo-icon">U</span>
+        <span class="logo-text">UstozTop <strong>Angren</strong></span>
+      </a>
+      <nav class="header-nav">
+        <span class="free-pill hide-sm" id="freePill">🎁 Bepul davr</span>
+        <a href="#leaderboard" class="nav-link hide-sm" id="leaderboardLink">🏆 Reyting</a>
+        <a href="#/admin" class="nav-link hide-sm" id="adminNav" hidden>🛡 Admin</a>
+        <a href="#/teacher" class="nav-link hide-sm" id="teacherNav" hidden>🧑‍🏫 Ustoz paneli</a>
+        <a href="#/me" class="nav-link hide-sm" id="meNav" hidden>👤 Kabinetim</a>
+        <button class="icon-btn" id="themeToggle" aria-label="Mavzuni almashtirish">🌙</button>
+        <button class="btn btn-outline btn-sm" id="installBtn" hidden>⬇ Ilovani o‘rnatish</button>
+
+        <div class="auth-area" id="authArea">
+          <span class="auth-loading" id="authLoading">Yuklanmoqda...</span>
+          <button class="btn btn-primary btn-sm" id="loginBtn" hidden>Google bilan kirish</button>
+          <div class="user-chip" id="userChip" hidden>
+            <img class="user-avatar" id="userAvatar" alt="" hidden />
+            <span class="user-avatar" id="userInitials" hidden></span>
+            <span class="user-name hide-sm" id="userName"></span>
+            <button class="btn btn-outline btn-sm" id="logoutBtn">Chiqish</button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="notice" id="configNotice" hidden></div>
+  </div>
+
+  <!-- ================= BOSH SAHIFA ================= -->
+  <div id="homeView">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <h1>Angrendagi eng yaxshi repetitorlarni toping</h1>
+        <p class="hero-subtitle">
+          Matematika, ingliz tili, IT va boshqa fanlar — narxi, manzili va o‘quvchilar bahosi bilan.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-gold" id="openQuizBtn">🎯 Mos ustozni top</button>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Ism, fan yoki hudud bo‘yicha qidiring (masalan: Matematika, 5/1, IELTS)..."
+          />
+        </div>
+
+        <div class="quick-subjects" id="quickSubjects"></div>
+        <div class="stats" id="statsStrip"></div>
+        <div id="spotlight" class="spotlight-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Ustozlar reytingi -->
+    <section class="container leaderboard" id="leaderboard">
+      <div class="section-head">
+        <div>
+          <h2>🏆 Ustozlar reytingi</h2>
+          <p class="section-sub">Reyting faqat o‘quvchilar sharhlari, tajriba va sharhlar soniga asoslanadi — pulga sotilmaydi.</p>
+        </div>
+      </div>
+      <div class="lb-tabs" id="lbTabs"></div>
+      <div class="lb-list" id="lbList"></div>
+    </section>
+
+    <!-- Katalog -->
+    <main class="container main-content" id="catalog">
+      <section class="filters-bar">
+        <div class="filter-group">
+          <label for="districtFilter">Hudud</label>
+          <select id="districtFilter"></select>
+        </div>
+        <div class="filter-group">
+          <label for="formatFilter">Format</label>
+          <select id="formatFilter">
+            <option value="all">Barchasi</option>
+            <option value="Offline">Offline</option>
+            <option value="Online">Online</option>
+            <option value="Offline / Online">Offline / Online</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="maxPriceFilter">Maksimal narx (so‘m/oy)</label>
+          <select id="maxPriceFilter">
+            <option value="all">Cheklanmagan</option>
+            <option value="300000">300 000 so‘mgacha</option>
+            <option value="450000">450 000 so‘mgacha</option>
+            <option value="600000">600 000 so‘mgacha</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="minRatingFilter">Minimal baho</label>
+          <select id="minRatingFilter">
+            <option value="0">Barchasi</option>
+            <option value="3">★ 3 va yuqori</option>
+            <option value="4">★ 4 va yuqori</option>
+            <option value="4.5">★ 4.5 va yuqori</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="sortFilter">Saralash</label>
+          <select id="sortFilter">
+            <option value="recommended">Tavsiya etilgan</option>
+            <option value="rating">Reyting (yuqoridan)</option>
+            <option value="newest">Yangi qo‘shilgan</option>
+            <option value="price_asc">Narx (arzondan)</option>
+            <option value="price_desc">Narx (qimmatdan)</option>
+            <option value="exp">Tajriba (ko‘pdan)</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="results-info">
+        <span id="resultsCount">Yuklanmoqda...</span>
+        <div class="results-tools">
+          <label class="toggle"><input type="checkbox" id="verifiedOnly" /> ✔ Tasdiqlanganlar</label>
+          <label class="toggle"><input type="checkbox" id="favOnly" /> ❤ Saqlanganlar</label>
+          <button class="btn-link" id="resetFiltersBtn">Filtrlarni tozalash</button>
+        </div>
+      </div>
+
+      <section class="tutors-grid" id="tutorsGrid"></section>
+
+      <div class="load-more-wrap">
+        <button class="btn btn-outline" id="loadMoreBtn" hidden>Yana ko‘rsatish</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= PANELLAR ================= -->
+  <section class="container panel" id="panelAdmin" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>🛡 Admin paneli</h2>
+        <p class="section-sub">Ustozlar, sharhlar va foydalanuvchilarni boshqarish.</p>
+      </div>
+      <button class="btn btn-outline btn-sm" id="adminRefreshBtn">🔄 Yangilash</button>
+    </div>
+    <div id="adminBody"></div>
+  </section>
+
+  <section class="container panel" id="panelTeacher" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>🧑‍🏫 Ustoz paneli</h2>
+        <p class="section-sub">E’loningizni boshqaring, kelgan arizalarni ko‘ring.</p>
+      </div>
+      <button class="btn btn-outline btn-sm" id="teacherRefreshBtn">🔄 Yangilash</button>
+    </div>
+    <div id="teacherBody"></div>
+  </section>
+
+  <section class="container panel" id="panelMe" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>👤 Kabinetim</h2>
+        <p class="section-sub">Saqlangan ustozlar, arizalar, sharhlar va profilingiz.</p>
+      </div>
+      <button class="btn btn-outline btn-sm" id="meRefreshBtn">🔄 Yangilash</button>
+    </div>
+    <div id="meBody"></div>
+  </section>
+
+  <!-- ================= MODALLAR ================= -->
+  <!-- Rol tanlash (birinchi kirish) -->
+  <div class="modal-backdrop" id="onboardModal">
+    <div class="modal modal-sm">
+      <div id="onboardStep">
+        <h2>Siz kimsiz?</h2>
+        <p class="modal-subtitle">Rolni bir marta tanlaysiz. Keyin o‘zgartirib bo‘lmaydi, shuning uchun to‘g‘ri tanlang.</p>
+        <div class="role-grid">
+          <button class="role-btn" data-action="pickRole" data-role="teacher">
+            <strong>🧑‍🏫 Ustoz</strong>
+            <small>Dars beraman, e’lon joylamoqchiman</small>
+          </button>
+          <button class="role-btn" data-action="pickRole" data-role="student">
+            <strong>🎓 O‘quvchi</strong>
+            <small>O‘zimga ustoz qidiraman</small>
+          </button>
+          <button class="role-btn" data-action="pickRole" data-role="parent">
+            <strong>👨‍👩‍👧 Ota-ona</strong>
+            <small>Farzandimga ustoz qidiraman</small>
+          </button>
+        </div>
+      </div>
+      <div id="onboardParent" hidden>
+        <h2>Farzand ma’lumotlari</h2>
+        <p class="modal-subtitle">Bu ma’lumot faqat sizga ko‘rinadi.</p>
+        <form id="onboardParentForm">
+          <div class="form-group">
+            <label for="obChildName">Farzand ismi</label>
+            <input type="text" id="obChildName" required maxlength="60" placeholder="Masalan: Aziza" />
+          </div>
+          <div class="form-group">
+            <label for="obChildGrade">Farzand sinfi</label>
+            <select id="obChildGrade"></select>
+          </div>
+          <div class="detail-actions">
+            <button type="submit" class="btn btn-primary">Saqlash</button>
+            <button type="button" class="btn btn-outline" data-action="onboardBack">Orqaga</button>
+          </div>
+        </form>
+      </div>
+      <div class="loading" id="onboardLoading" hidden>Yuklanmoqda...</div>
+    </div>
+  </div>
+
+  <!-- Ustoz batafsil modali -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <button class="modal-close" data-close="detailModal">&times;</button>
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Sinov darsiga yozilish modali -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal modal-sm">
+      <button class="modal-close" data-close="bookModal">&times;</button>
+      <h2>Sinov darsiga yozilish</h2>
+      <p class="modal-subtitle" id="bookTutorName"></p>
+      <form id="bookForm">
+        <div class="form-group">
+          <label for="studentName">Ismingiz</label>
+          <input type="text" id="studentName" required placeholder="Masalan: Jasur Alimov" />
+        </div>
+        <div class="form-group">
+          <label for="studentPhone">Telefon raqamingiz</label>
+          <input type="tel" id="studentPhone" required placeholder="+998 90 123 45 67" />
+        </div>
+        <div class="form-group">
+          <label for="studentNote">Izoh (ixtiyoriy)</label>
+          <textarea id="studentNote" rows="2" placeholder="Qaysi sinf / daraja, qulay vaqt..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="bookSubmitBtn">Ariza yuborish</button>
+        <p class="hint">Ariza bazaga darhol saqlanadi. Ustoz uni o‘z panelida ko‘radi.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- “Mos ustozni top” modali -->
+  <div class="modal-backdrop" id="quizModal">
+    <div class="modal">
+      <button class="modal-close" data-close="quizModal">&times;</button>
+      <div id="quizContent"></div>
+    </div>
+  </div>
+
+  <!-- Taqqoslash modali -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal modal-lg">
+      <button class="modal-close" data-close="compareModal">&times;</button>
+      <div id="compareContent"></div>
+    </div>
+  </div>
+
+  <!-- Taqqoslash paneli (pastda) -->
+  <div class="compare-tray" id="compareTray" hidden></div>
+
+  <!-- Yuqoriga qaytish -->
+  <button class="to-top" id="toTopBtn" aria-label="Yuqoriga qaytish" hidden>↑</button>
+
+  <!-- Konfetti -->
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 UstozTop Angren. Barcha huquqlar himoyalangan.</p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
